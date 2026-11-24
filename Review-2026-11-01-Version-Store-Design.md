@@ -1,4 +1,5 @@
-> **归档页** ｜ 原路径 `docs/reviews/2026-11-01-version-store-design.md` ｜ 迁移于 2026-11-24
+> **只读镜像** ｜ 源文件：[docs/reviews/2026-11-01-version-store-design.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/reviews/2026-11-01-version-store-design.md) ｜ 同步于 2026-11-24 09:45
+> 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 版本库详细设计：图 + 事件表 + 投影（单 SQLite 文件）
 

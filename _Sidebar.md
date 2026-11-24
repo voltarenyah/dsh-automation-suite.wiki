@@ -2,9 +2,39 @@
 
 - [[Home]]
 - [仓库](https://github.com/voltarenyah/dsh-automation-suite)
-- [项目看板](https://github.com/users/voltarenyah/projects/2)
+- [看板](https://github.com/users/voltarenyah/projects/2)
 
-**发布记录**
+**产品文档**
+
+- **架构与决策**
+  - [[Architecture]]
+  - [[Decisions]]
+  - [[Plugin-Independence]]
+  - [[Tia-Version-Members]]
+  - [[Tool-Surface]]
+- **产品与规划**
+  - [[Open-Questions]]
+  - [[Reference-Project]]
+  - [[Releases]]
+  - [[Roadmap]]
+  - [[Vision]]
+- **分发与桌面**
+  - [[Desktop-Packaging]]
+  - [[Distribution]]
+- **仿真**
+  - [[Simulation-Plcsim-Advanced]]
+  - [[Simulation-Workspaces]]
+- **UI 插件**
+  - [[Ui-Changes-Feature-Checklist]]
+  - [[Ui-Changes-Panel-Plan]]
+  - [[Ui-Plugins-Plc-Blocks-Plan]]
+  - [[Ui-Plugins]]
+- **工作约定**
+  - [[Notes-Convention]]
+
+**归档**
+
+<details><summary>发布记录（9）</summary>
 
 - [[Release-Desktop]]
 - [[Release-v0.1.5]]
@@ -16,13 +46,9 @@
 - [[Release-v0.2.5]]
 - [[Release-v0.2.6]]
 
-**调研**
+</details>
 
-- [[Research-Drawing-Plugin-Plan]]
-- [[Research-Electrical-Drawings-See-Swt2-Pei]]
-- [[Research-Project-Dashboard-Feasibility]]
-
-**评审记录**
+<details><summary>评审记录（9）</summary>
 
 - [[Review-2026-10-26-Commit-Workflow]]
 - [[Review-2026-10-27-Change-Bundle-Design]]
@@ -33,4 +59,14 @@
 - [[Review-2026-11-03-Project-Text-Spike-Checklist]]
 - [[Review-2026-11-03-Project-Text-Translation-Workflow]]
 - [[Review-2026-11-16-Multi-Commit-At-Same-Checksum]]
+
+</details>
+
+<details><summary>调研（3）</summary>
+
+- [[Research-Drawing-Plugin-Plan]]
+- [[Research-Electrical-Drawings-See-Swt2-Pei]]
+- [[Research-Project-Dashboard-Feasibility]]
+
+</details>
 

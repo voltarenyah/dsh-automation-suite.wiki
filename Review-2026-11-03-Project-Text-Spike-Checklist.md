@@ -1,4 +1,5 @@
-> **归档页** ｜ 原路径 `docs/reviews/2026-11-03-project-text-spike-checklist.md` ｜ 迁移于 2026-11-24
+> **只读镜像** ｜ 源文件：[docs/reviews/2026-11-03-project-text-spike-checklist.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/reviews/2026-11-03-project-text-spike-checklist.md) ｜ 同步于 2026-11-24 09:45
+> 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 项目文本翻译：待统一实测清单
 

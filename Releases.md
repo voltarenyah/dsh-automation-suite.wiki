@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/releases.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/releases.md) ｜ 同步于 2026-11-24 09:45
+> **只读镜像** ｜ 源文件：[docs/releases.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/releases.md) ｜ 同步于 2026-12-07 09:30
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 发布记录与流程
@@ -18,6 +18,7 @@
 
 | 版本 | 发布日期 | profile 名 | 主要变化 | 内容提交 | 远端 tag 现状 |
 |---|---|---|---|---|---|
+| **0.2.7** | 2026-11-29 | `dsh-automation-suite`（桌面固定 profile） | **插件 scope 统一**（`@automation-suite/*`，D39；旧 profile 必须重建）；**版本历史拆到 `@automation-suite/version-control`**（10 工具 / 54 测试；`project_commit` 在 TIA 关闭时可用，D41/D42）；**工程知识库 `kb/`**（`kb_*` 工具 + `scripts/kb.mjs`）；**LAD 接线视图 / `knowledge_call_sites`**；编译 error/warning 全部可见、导入前 Simatic ML 预检；`ui-brandmark` 下线、首页品牌移入桌面壳（D40）；测试 home 与发布 home 分离；16 个包 publish-ready | `df0f061` | ✅ `v0.2.7` → `df0f061` |
 | **0.2.6** | 2026-11-23 | `dsh-automation-suite`（桌面固定 profile） | **测试门禁修复**（`@automation-suite/dsh-tool-git` 适配 DSH 0.2.2 的 executor/批次 API，51/51）；共享 `plugin-runtime` 缓存改为同版本增量补齐，并行测试不再互删；**交接提交带 `Reference: handoff:<id>`**（导入提示 + leader/auditor 政策）；**源索引 `source/_dsh-engineering-context.json` 不再入库**（新工作区自动忽略，旧工作区需 `git rm --cached` 一次）；无运行时功能变化 | `482d64d` | ✅ `v0.2.6` → `482d64d` |
 | **0.2.5** | 2026-11-11 | `dsh-automation-suite`（桌面固定 profile） | **Plugins 页真正能装插件**（profile 保留 `tarballs/` + `pnpm-lock.yaml` + `file:` 规格，安装器按本机重写 `.modules.yaml`，doctor 硬检查）；**PLCSIM 工作区快照 + F-CPU 型号**（先扫描再创建、`Key facts`、证书规则）；**TIA 同步 `force` 跳过 checksum 快路径**、导出清单保留跳过项 + 原子覆盖；DSH 0.2.2 的 `agent-preset/invalid` 修复；D36 V17/V18 路线文档 | `5cde3e1` | ✅ `v0.2.5` → `5cde3e1` |
 | **0.2.4** | 2026-11-10 | `dsh-automation-suite`（桌面固定 profile） | **报告问题入口**（标题栏 `Application → 报告问题…` + 托盘 `Report issues`）；**最大化后任务栏可点**（`WM_GETMINMAXINFO` 钉到工作区，含副屏）；站点双语 | `cf0caa3` | ✅ `v0.2.4` → `cf0caa3` |
@@ -187,4 +188,35 @@ git show de237b8:profile/dsh-automation-suite/cordis.patch.yml |
 3. **复用 tag/版本号** → GitHub 资产名不可重复上传，必须用新版本。
 4. **忘记更新台账** → 下次不知道发到哪；本文件与 CHANGELOG 必须同一次提交更新。
 5. **上传后立刻下载 404** → CDN 传播延迟，不是资产丢失；等 1–2 分钟重试。
+
+---
+
+## 7. npm 发布（准备中，尚未执行）
+
+15 个插件统一发布在 npm 组织 `automation-suite` 下（`@automation-suite/*`，见 D39）。npm 是
+**GitHub Releases 之后的第二条渠道**，不替代 profile 分发包。
+
+**硬性规则：只从 release 产物发布，不要在工作树 `pnpm publish` / `npm publish`。**
+
+- `packages/dsh-engineering-graph/engine/bin` 在仓库里是 framework-dependent 开发构建，带着 15 个
+  RID 的 SQLite 原生库（解包 33 MB）。发布物必须是 `scripts/build-distribution.mjs` 用 .NET 10 SDK
+  重建的 self-contained win-x64 单文件（`-p:PublishSingleFile=true`；staging 里已剔除 `fixtures/` 与 `.pdb`）。
+- 其余包 `pnpm pack` 即可：`files` 已排除 `.pdb`、`controller/bin/*.inuse-*`、`engine/bin/fixtures`，
+  `LICENSE` / README / `cordis.patch.yml` 都在包里。
+
+**流程**
+
+1. `node scripts/build-distribution.mjs --version <x.y.z>` —— 产物在 `dist/release/<x.y.z>/assets/`，
+   文件名形如 `automation-suite-ui-versions-0.1.0.tgz`；
+2. 逐个 dry-run 核对内容：`npm publish --dry-run <tgz>`；
+3. `npm publish <tgz>`（`publishConfig.access = "public"` 已写在包里，不需要再传 `--access`）；
+4. 验证：`npm view @automation-suite/<name> versions`，再在临时 profile 里
+   `dsh plugin add @automation-suite/<name>@<ver>` 走一次真实安装链路。
+
+**权限**：granular token 需要 `automation-suite` 组织的 packages read+write（外加 org read），
+存在本机 `%USERPROFILE%\.npmrc`；`npm org ls automation-suite` 应显示 `{"yuanheng":"owner"}`。
+2027-01 起 npm 限制"绕过 2FA 的 token 直接发布"，能开 2FA 的 granular token 更稳。
+
+**未决**：首发版本号（15 个包目前都是 0.1.0；tool-git 沿用上游 0.1.3，它是 fork、与上游不是同一个
+npm 包）；graph 的 self-contained 产物是否同时附到 GitHub Releases。
 

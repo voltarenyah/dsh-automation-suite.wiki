@@ -2,7 +2,7 @@
 
 本 wiki 是仓库 `docs/` 的**只读镜像**，由脚本定期从本地仓库同步。**不要直接在这里改内容**——每页顶部都有源文件链接，改仓库里的文件、push，下次同步会覆盖本页。
 
-> 仓库：https://github.com/voltarenyah/dsh-automation-suite ｜ 看板：https://github.com/users/voltarenyah/projects/2 ｜ 同步于 2026-11-24 09:45
+> 仓库：https://github.com/voltarenyah/dsh-automation-suite ｜ 看板：https://github.com/users/voltarenyah/projects/2 ｜ 同步于 2026-12-07 09:30
 
 ## 产品文档
 
@@ -55,9 +55,19 @@
 |---|---|---|
 | [Notes-Convention](Notes-Convention) | 工作笔记约定（Notes Convention）v0.1 | [docs/notes-convention.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/notes-convention.md) |
 
+### 其他
+
+| 页面 | 标题 | 源文件 |
+|---|---|---|
+| [Knowledgebase-Plan](Knowledgebase-Plan) | 工程知识库（Engineering Knowledge Base）方案设计 | [docs/knowledgebase-plan.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/knowledgebase-plan.md) |
+| [Lad-Understanding-Plan](Lad-Understanding-Plan) | LAD 理解能力落地执行计划 | [docs/lad-understanding-plan.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/lad-understanding-plan.md) |
+| [Plugin-Consolidation-Audit](Plugin-Consolidation-Audit) | 插件精简审计（发布前）：15 个包的职责、重叠与合并建议 | [docs/plugin-consolidation-audit.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/plugin-consolidation-audit.md) |
+| [Real-Machine-Acceptance](Real-Machine-Acceptance) | 真机验收：由 agent 自己跑完整链路 | [docs/real-machine-acceptance.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/real-machine-acceptance.md) |
+| [Version-Control-Plan](Version-Control-Plan) | versionControl 插件规划（拆包 + 工作流 + preset 重排） | [docs/version-control-plan.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/version-control-plan.md) |
+
 ## 归档
 
-<details><summary>发布记录（9 篇）</summary>
+<details><summary>发布记录（10 篇）</summary>
 
 - [桌面安装包发布流程](Release-Desktop)
 - [dsh-automation-suite 0.1.5](Release-v0.1.5)
@@ -68,10 +78,11 @@
 - [dsh-automation-suite 0.2.4 — issue reporting and taskbar fix](Release-v0.2.4)
 - [dsh-automation-suite 0.2.5 — plugin installation, simulation snapshots, safer sync](Release-v0.2.5)
 - [dsh-automation-suite 0.2.6 — release gates, handoff provenance, local-only source index](Release-v0.2.6)
+- [dsh-automation-suite 0.2.7 — version-control split, ladder reading, compile visibility](Release-v0.2.7)
 
 </details>
 
-<details><summary>评审记录（9 篇）</summary>
+<details><summary>评审记录（11 篇）</summary>
 
 - [提交工作流复盘：`sync → diff → 读逻辑 → commit message`](Review-2026-10-26-Commit-Workflow)
 - [设计 v2：变更包 + 可追溯提交（按 2026-10-27 的三条原则）](Review-2026-10-27-Change-Bundle-Design)
@@ -82,14 +93,20 @@
 - [项目文本翻译：待统一实测清单](Review-2026-11-03-Project-Text-Spike-Checklist)
 - [项目文本翻译：端到端工作流（v1 定义）](Review-2026-11-03-Project-Text-Translation-Workflow)
 - [同一 PLC checksum 下的多次提交：现状拆解与优化方案](Review-2026-11-16-Multi-Commit-At-Same-Checksum)
+- [真机验收：TIA 关掉之后提交（D41 的"未验"项）](Review-2026-11-25-Commit-Without-Tia)
+- [LAD 投影缺陷评估与改进草案（2026-11-28）](Review-2026-11-28-Ladder-Projection-Defects)
 
 </details>
 
-<details><summary>调研（3 篇）</summary>
+<details><summary>调研（7 篇）</summary>
 
 - [电气图纸插件（Drawing）最终方案](Research-Drawing-Plugin-Plan)
 - [SWT2_PEI_1026_Night 电气图纸（SEE Electrical 打印件）结构与信息提取研究](Research-Electrical-Drawings-See-Swt2-Pei)
+- [LAD 语料盘点（阶段 0）](Research-Lad-Corpus-Inventory)
+- [TIA Portal Openness 对 HMI 的支持到什么程度 —— 能力调研与是否纳入的评估](Research-Openness-Hmi-V17)
 - [Project Dashboard（跨 Workspace 总览页）可行性研究](Research-Project-Dashboard-Feasibility)
+- [S7-1500 的「网页能力」到哪一步 —— 手册调研与可做产品评估](Research-S7-1500-Webapp-V17)
+- [TIA LAD 结构规则实验（M0）](Research-Tia-Lad-Structure-Rules)
 
 </details>
 

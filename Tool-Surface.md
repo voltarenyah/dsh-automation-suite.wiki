@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/tool-surface.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/tool-surface.md) ｜ 同步于 2026-11-24 09:45
+> **只读镜像** ｜ 源文件：[docs/tool-surface.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/tool-surface.md) ｜ 同步于 2026-12-07 09:30
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 工具面重设计：从「能力清单」到「工作流」（调研与提案）

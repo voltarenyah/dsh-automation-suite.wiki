@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/decisions.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/decisions.md) ｜ 同步于 2026-11-24 09:45
+> **只读镜像** ｜ 源文件：[docs/decisions.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/decisions.md) ｜ 同步于 2026-12-07 09:30
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 决策记录（发行版级）
@@ -1482,8 +1482,10 @@ scope 下并重新整理名字。改前是两种身份（6 个 `@voltarenyah/*` 
 | `packages/dsh-ui-hardware` | `@automation-suite/ui-hardware` | `ui-hardware` |
 | `packages/dsh-ui-prompt-guide` | `@automation-suite/ui-prompt-guide` | `ui-prompt-guide` |
 | `packages/dsh-ui-project-dashboard` | `@automation-suite/ui-project-dashboard` | `ui-project-dashboard` |
-| `packages/dsh-ui-brandmark` | `@automation-suite/ui-brandmark` | `ui-brandmark` |
 | 根包（private，不发 npm） | `@automation-suite/dsh-automation-suite` | — |
+
+> **2026-11-24 更新**：本表最后那个 `ui-brandmark` 行**已作废**（该包已下线，见 **D40**）。
+> 其余 14 个包的目录/包名/Loader id 不变；这张表保留为 D39 当时的记录，不重写历史。
 
 1. **去掉 `dsh-` 前缀**（`dsh-tool-git` 除外）：scope 已经表明"这是 DSH 插件"，尾段只留域名/产品名。
    `dsh-tool-git` 保留 `dsh-`，是为了与上游 `lxj808624/dsh-tool-git` 对照（它同时是 fork 身份的标记）。
@@ -1517,5 +1519,327 @@ scope 下并重新整理名字。改前是两种身份（6 个 `@voltarenyah/*` 
 - **实际发布未做**：本机 `npm whoami` = `yuanheng`，`npm org ls automation-suite` 返回 403
   （`You may not perform this action with these credentials`）。发布前需把该身份加入组织，或换用组织
   所有者账号；随后 `npm publish --access public`（15 个包）并补发布记录。
+
+---
+
+## D40 · 首页品牌移出插件：删 `ui-brandmark`，改由桌面壳在 document-created 时注入 ✅
+
+**决定**：删除 `@automation-suite/ui-brandmark`（发布单元 15 → 14）。首页 hero 的三项
+（headline、`Preview` 徽章、鱼形 mark）改由 `desktop/DshSuite.Shell/BrandScript.js` 注入：
+`CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync` —— 与 `TitleBarScript.js` **同一条通道**，
+**纯 DOM，不注册 Cordis 插件、不依赖客户端内部 API**。文案与图标不变：
+`dsh-automation-suite` / `TIA-V17` / 128 px 品牌图（`desktop/DshSuite.Shell/brandmark.png`，
+从被删包搬来，由 C# 以 data URL 注入）。
+
+**为什么**：
+
+1. 原实现要包装客户端 `locale.translate`（**非文档 API**）并占一个 slot，DSH 一改名就静默失效；
+   而它交付的只是 3 个视觉元素。为一个 npm 包 + 一条 Loader 行背这个升级风险不划算。
+2. 桌面壳本来就承担**页面之外**的全部品牌（窗口标题、托盘、关于对话框、Doctor 标题、可执行文件
+   图标），首页 hero 是唯一漏在插件里的那部分；移进去之后品牌只有一处实现。
+3. 纯 DOM 方案在**真页面**上验过（本机 Edge 158 + 临时 `--profile web`，13 项检查全过）：
+   三项替换；resize 风暴（1100→760→1440）后仍生效；外部把文本改回原生后自愈；
+   空闲 3 s 内 **0 次重写**（观察者收敛）；无 console/page error；整页 reload 后仍生效；
+   **hero 卸载（切到 Plugins 视图）不报错**，回来自动重新上色。
+4. **失效即降级**：DSH 若改了字面量或把 mark 槽位移走，脚本什么都不做、首页显示原生 hero，
+   不报错 —— 与"删掉插件"是同一种失败形态。
+5. Web 版（`--profile web` / 开发环境）因此**不再有**这套品牌。可接受：它不是交付形态。
+
+**实现要点（改之前先读这三条）**：
+
+- 只按**文本**匹配（en + zh 两套字面量）。hero 的 class 是构建哈希（`WOwLGG_*` / `an3WzG_*`），
+  按 class 选必然跨版本碎；唯一稳定钩子是 `data-slot="conversation.hero.brand.mark"`。
+- **保留原生 `<svg>` 只置 `display:none`**，把自己的 `<img>` 追加进 slot。直接 `innerHTML` 覆盖
+  会让 React 在卸载 hero 时对已被移除的节点调 `removeChild` 而抛错（spike 专门验过这一条）。
+- 修复排在 `MutationObserver` 微任务之后的 `requestAnimationFrame` 里 —— 落在同一帧绘制前，首屏不闪。
+
+**代价**：品牌只能在桌面壳里改（改完重启 App 生效）；Web 版没有 hero 品牌；
+`brandmark.png` 与安装器图标仍是两份、不联动。
+
+---
+
+## D41 · 记录历史不再要求 TIA 开着：device 解析拆成「磁盘优先」与「TIA-only」，TIA 只做交叉校验 ✅
+
+**决定**：`project_commit`（以及它背后的 `project_diff` / `project_history` 只读历史线）**不再需要
+`engineeringAccess` 服务**。`packages/dsh-engineering-context/src/device.ts` 的 `resolveDevice` 拆成三个出口：
+
+| 出口 | 谁用 | 行为 |
+|---|---|---|
+| `resolveDeviceFromDisk(config, root, device?)` | `project_commit` | 读创世索引 `source/_dsh-engineering-context.json` 的 `devices[]`；没有索引就扫 `source/*/_evidence.json`；0 个 → `device_not_found`；多个 → `multiple_plc_unsupported`（提示传 `device`） |
+| `resolveDeviceFromTia(scope, access, exec)` | `project_sync` / `project_status` / `handoff_export` / `handoff_import` | **行为不变**：开着的工程是"正在编辑哪个设备"的权威 |
+| `crossCheckDeviceWithTia(access, device, signal)` | `project_commit`（**仅当服务存在**） | 比对索引与 TIA 会话；不一致 / TIA 没跑 / 工程没开 / 多 PLC → **一句话警告**，然后照常提交 |
+
+**为什么**（三条都是读代码读出来的，不是设想）：
+
+1. 旧链路里 `project_commit` 前 6 步有 4 步在问 TIA（`src/tools/commit.ts:85-92` 取服务、
+   `src/device.ts:81-117` 读会话 + 四道闸门），走到第 7 步才读磁盘上的索引 —— 而设备清单本来就在那个
+   索引里。后果是**不装 TIA 的组合里提交永远失败**，尽管 source 树、`_evidence.json`、git 全在磁盘上。
+2. `multiple_plc_unsupported` 是 **TIA 会话**的限制，不是 git 的：工程里有两个 PLC 时，一个磁盘上完全
+   合法的工作区被拒绝提交。现在传 `device` 就能提交。
+3. 下一步把版本管理整体拆成 `version-control`（`version-control-plan.md`）。照搬旧链路会把"记历史"绑在
+   "TIA Portal 必须开着"上，新包就无法离线/在 CI 里跑。
+
+**错误码分工**（唯一的行为变化，两个码都有用）：
+`device_not_found` = 工作区里没有可用源树（没索引也没账本）；
+`not_synced` = 源树在、设备也解析出来了，但**缺账本**（提交会引用未知出处）。
+
+**索引提示是 hint，不是 authority**：`devices[].directory` 必须落在 `source/` 之内**且真的含
+`_evidence.json`**，否则回退到 `source/<folderName(device)>` 并告警 —— 拷贝过的工作区会带着别的机器
+的绝对路径（旧代码只查 `isInside`，会把 `source/source/<device>` 这种无效路径当真）。
+
+**影响面**：`project_commit` 的 `data` 多一个 `deviceOrigin: 'index' | 'evidence'`；设备由扫描得到时
+`software` 由账本补齐（`planCommit`）。其余 9 个工具行为不变，`project_status` 的"没开工程"分支照旧。
+
+**验证**：新增 `packages/dsh-engineering-context/test/22-commit-without-tia.test.mjs` 9 项（无服务可计划、
+无服务可真提交并移动 HEAD、索引优先、坏 hint 回退、TIA 没跑/换工程/多 PLC 三种告警、双设备靠 `device`
+解决、无源树 → `device_not_found`），连同原有 168 项，本包 **177 项全通过**。
+**离线已验（2026-11-24，真实工作区 `…\dsh-automation-suite\0.2.5\pilot`，只读 dry_run）**：
+真实索引（`directory` 是绝对路径、`device = PEI_1`）解析为 `origin = index`、零警告；
+`planCommit` 读到真实的 934 对象账本与 checksum（`64 97 BC 17 …`）并生成正确的 trailer；
+**整条链路不提供 `engineeringAccess`** 仍然 `ok: true`。所以"真实数据形状 / 真实 git"这一层
+已经证过，不再依赖真机。
+
+**真机已验（2026-11-25，TIA V17 + 真实 workspace）**：TIA 退出后 `project_commit` 先出计划（619 ms）
+再真提交（1677 ms），设备由 `source/` 索引解析，结果只带一句警告；提交后 trailer 与账本 checksum 一致，
+版本库记下 1 条变更事件（faces = Code + Comments）。证据、耗时与三个未覆盖分支见
+[`reviews/2026-11-25-commit-without-tia.md`](Review-2026-11-25-Commit-Without-Tia)。
+**仍未验**：TIA 开着别的工程时的 mismatch 告警、`version-control` 缺席时的 fail-soft、多设备工作区。
+
+**重审条件**：`version-control` 拆包时，`resolveDeviceFromDisk` 与 `commit.ts` 一起搬走，`engineering-context`
+只剩 `resolveDeviceFromTia`；届时 `project_commit` 的 TIA 交叉校验应当变成跨包调用（或随包消失）。
+
+---
+
+## D42 · 版本管理独立成包：③ 层真的有了自己的包 ✅
+
+**决定**：把版本管理从 `engineering-context` 里整体搬出来，成为
+`@automation-suite/version-control`（包名**不带** `engineering-` 前缀——它属 ③ 管理与协作层，不是工程作用域）。
+`engineering-context` 从 19 个工具收窄到 9 个（作用域 + 接引 + 交接 + 翻译）。
+
+**边界（三条，写进代码注释与包 README）**：
+
+1. **不碰 TIA**：版本历史只读 `source/<device>/`、`source/_dsh-engineering-context.json` 与
+   `_evidence.json` 这些**已经落盘的事实**；设备解析走磁盘（`resolveDeviceFromDisk`），
+   所以 `project_commit` 在 TIA 关着、甚至接口插件没装时也能工作（D41 的前提落地）。
+2. **git 只经 `gitContext`**：提交、历史、差异都不自己 spawn git。**首版例外**：`src/git.ts`
+   是从 context 拷来的同一套实现（用户 2026-11-25 的选择：先求行为一致，单通道重构单列一项），
+   `commit`/`history` 的读取仍走它；`project_diff` 走 `gitContext`。**这是一笔明确的技术债**。
+3. **不决定 layout**：`stateDirName` / `sourceDirName` 由调用方在请求里给（service），
+   或由本包自己的 config 给（工具）；两个插件的默认值相同，profile 若改了一处必须同时改另一处。
+
+**工具面：10 个，三条行，按权限切，不按能力切**（D23 的延续）：
+
+| 行 | 工具 | 谁挂 |
+|---|---|---|
+| `/record` | `project_commit`、`project_version_reindex`、`project_version_annotate`、`project_doc_index` | auditor |
+| `/read` | `project_history`、`project_version_verify`、`project_doc_search`、`project_problem`、`project_version_query` | leader + auditor + expert |
+| `/diff` | `project_diff` | auditor + expert |
+
+**服务**：宿主行提供 `versionControl`（`planBaseline` / `recordBaseline`）。它是 create 唯一的写通道；
+`planBaseline` 在 **dry run 阶段**就拒绝"工作区在别人的仓库里"，所以拒绝仍然发生在任何写入之前。
+
+**fail-soft（关键）**：没有这个插件时，`create_engineering_project` **照常成功**——工程、源树、账本都在盘上，
+只有历史缺席，结果里 `data.git` 全为 null 并给一句警告。理由：版本历史是 ③ 层能力，不是导入的前置条件。
+
+**兼容性**：`repo.json` 里的 `createdBy` 仍是 `engineering-context`。它是**磁盘上的工作流身份**，不是包名；
+改字符串会让拆分前创建的每个工作区被当成"外人的仓库"而拒绝提交。改名需要迁移，不是改字面量。
+
+**验证**：`version-control` 54 项（含服务层驱动**真实 git 仓库**的基线提交：init/trailers/store/投影、复用、
+外部仓库拒绝、不可归属仓库拒绝、提交失败、无 gitContext、调用方 layout）；`engineering-context` 133 项
+（10 个 git 用例搬走后，留下 5 个"调用契约"用例）；`dsh --profile web + 两个 bundle patch --dump-config`
+2125 行、两个宿主行与 6 条 preset 行都对。
+
+**未做**：工具面按工作流合并（10 → 7）与 TIA 那 39 个一起做；`git.ts` 单通道重构；
+真机"开工程 → sync → 关 TIA → commit"端到端（挪到 S2 之后一次做，见 D41）。
+
+---
+
+## D43 · 工程知识库（KB）独立成 `kb/`：结论资产、自动草稿、v1 锚点到块 ✅
+
+**决定**（2026-11-29，方案 [`knowledgebase-plan.md`](Knowledgebase-Plan) §9 的 Q1–Q7）：
+
+1. **目录独立**：知识库走 `<workspace>/kb/`，与 `notes/`（过程资产）分开。两者共用 front matter
+   字段名与 lint 思路，但结论资产要精、要可检索，过程笔记可以很多、可以丢。
+2. **写入**：满足四条判据（可复用 / 代码里读不出来 / 有依据 / 能挂锚点）就**自动写 `draft`**，
+   写完告诉用户；用户一句话确认后 `kb_set_status(active)`。`draft` 在检索里标 `[草稿]` 并降权。
+3. **锚点粒度**：v1 只启用 `dev:` 与 `block:`；`net:` / `sym:` / `hw:` 的语法先定下来、v1 不校验，v2 启用。
+4. **入 git**：`kb/**/*.md` 跟踪；`.dsh/kb/` 是派生索引，不入库（工作区现有的 `.dsh/` 规则已覆盖）。
+5. **不依赖自动注入**：v1 由模型主动调 `kb_recall` / `kb_read`，配 persona 规则；宿主是否有
+   "每轮前注入"扩展点尚未核实，不作为 v1 前提。
+6. **作用域**：一个 workspace 一个 `kb/`；跨工程只读聚合放 v2。
+7. **并发**：**不**把 `dsh-file-claim` 加进蓝图；保护降级为「只有 leader 写 + 写前重读合并」，
+   多会话写同一 slug 的最坏结果是后写者覆盖，由 `git diff` 发现。
+
+**格式**（P2 已按此实现校验）：front matter 扁平（`key: value`、内联列表，无嵌套/多行）；
+必填 `title` / `summary` / `kind` / `status` / `confidence` / `created` / `updated` / `tags` / `anchors`；
+`kind ∈ program-note | fault-case | device-note | tia-note`；`status ∈ draft | active | archived`；
+`confidence ∈ verified | observed | hypothesis`（`hypothesis` 必须 `draft`）；`## 结论` 必填，
+`confidence: verified` 时 `## 依据` 也必填；H1 必须等于 `title`；文件名 = 2–6 个小写 ASCII 词。
+
+**锚点与过期**：`block:<device>/<OB|FB|FC|DB|UDT>/<name>` 按 `_evidence.json` 的「**名字 + category**」
+匹配——账本的 `category` 只有 `blocks` / `types` / `tag_tables`，没有 OB/FB 粒度，所以 `OB/FB/FC/DB`
+都落到 `blocks`、`UDT` 落到 `types`；组路径不参与匹配（搬组不应让知识失效）。`fingerprints` 的值是对
+账本 `fingerprint` 映射的确定性摘要（按 id 排序后 `id=value\n` 逐行拼接，sha256 前 8 位十六进制，
+与 C# `FingerprintSignature` 的输入一致）。`freshness`（`fresh` / `anchor-changed` / `anchor-missing` /
+`unknown`）在**读取时计算**，不写进文件。
+
+**实现**：P2 = `scripts/kb.mjs`（零依赖、Node ≥ 22）：
+`check` 只校验；`index` 生成 `kb/INDEX.md` + `.dsh/kb/index.json`，校验失败时拒绝写入；
+`index --check` 比对两个派生文件，供 CI/提交前使用。**P3 已落地（2026-11-29）**：新包
+`@automation-suite/engineering-knowledge` 提供 `kb_recall` / `kb_read` / `kb_propose` /
+`kb_set_status` / `kb_reindex`；宿主行不注册工具，`/read` 挂 leader + expert、`/write` 只挂 leader（D23），
+persona 规则已写进 `preset-leader` 与 `preset-expert`。`kb_reindex` 在 `kb/` 缺失时先建骨架
+（README / `_vocab.yml` / 模板）。
+
+**验证**：`node --test scripts/test-kb.mjs` **22 项全通过**（front matter 解析与拒绝嵌套、锚点存在与墓碑、
+指纹新鲜度、词表与自由前缀、归档位置、取代链、文件名、CLI 退出码、索引幂等与 stale 检测）；
+新包 `node scripts/run-tests.mjs` **8 项全通过**（序列化往返、骨架引导、propose→recall→read、
+draft→active→archived、账本变更后 freshness、拒绝未知标签/缺失块/重名 slug 与 append、卡片排序）。
+
+**P1 试点**：在真实工程 workspace `…\dsh-automation-suite\0.2.6-pre\HF48e`（设备 `PEI_1`）建了
+`kb/` 骨架 + 4 条种子条目（图谱投影坑、定时器数组实例、串联线圈写目标、工程基线），
+`kb.mjs check` 0 error、`index --check` current。
+
+**对话级验收（2026-11-29，测试环境 3095，link 模式）**：在 HF48e 工作区开新会话，leader 按
+persona 规则先调 `kb_recall`（anchors=`block:PEI_1/FB/051_SingleServoControl`）拿到 3 张卡片，
+再调 `kb_read` 读 `single-servo-timer-array-instances` 的「结论」并引用首句；两次调用均成功，
+最终答复列出 3 个 slug、引用原文，并报告"没有调用失败"。会话标题「知识库定时器检索与引用」。
+
+**未做**：自动注入；`net:` / `sym:` / `hw:` 锚点校验；图谱 `kb_refs` 反查表。
+
+**重审条件**：多会话频繁写 `kb/` 时重议文件认领（Q7）；宿主提供每轮前注入扩展点时评估自动注入；
+P3 落包时把 `kb.mjs` 的校验逻辑搬进包（脚本保留为无需构建的验收口）。
+
+---
+
+## D44 · HMI 能力并入 V17 接口插件，按 L0/L1/L2 三档推进；L2-a 已实现 ✅
+
+**背景**：调研（[`research/openness-hmi-v17.md`](Research-Openness-Hmi-V17)）确认 Openness V17 对经典 HMI
+只有"整屏 XML 交换 + 编译"，没有控件级对象模型、没有下载、没有 Unified。用户 2026-11-30 定下范围：
+**只做 V17 经典 HMI；不做 WinCC Unified；不做多用户项目；面板实例（faceplate）按第一等公民对待。**
+
+**决定**：
+
+1. **不新建插件。** HMI 是 `@automation-suite/tia-openness-v17` 的**第三个能力组**（前两个是 PLC 基础、
+   在线/硬件），加一个 `./hmi` 工具行即可。四条理由见调研报告 §11.1，核心是**能力边界在控制器**：
+   一个宿主进程只允许一个控制器/一个 TIA 会话（D2 硬约束 1、D31），而控制器白名单只能由一个包拥有。
+2. **`./hmi` 是独立行，由 preset 装配**（D23/D31 的既有机制，不引入新机制）。不声明该行的 preset
+   看不到任何 HMI 工具，于是"PLC only"会话天然成立。
+3. **能力分三档**：
+   - **L0 只读盘点**：`hmi_inventory`（元数据）+ `hmi_screen_detail`（指定屏的 XML 视图）。零写入。
+   - **L1 批量导出 + 校验**：`hmi_export` / `hmi_compile` / `hmi_validate` / `hmi_cross_check`。
+   - **L2 受控编辑**（另立项）：属性级 / 结构级 / 模板生成三层，共用同一条
+     "导出 → XML 手术 → 导入前静态校验 → Import(Override) → 语义回读"管线。
+4. **L0 + L1 已交付；L2-a（属性级编辑）已开工**（2026-11-30）。L2 的第一步——真机往返——已跑通：
+   `verdict = identical`、`totalChanges = 0`、9083 个属性逐个比对，实测见
+   `packages/dsh-tia-openness-v17-min/docs/HMI-L2-PRECONDITIONS.md` §6.1。随之落地的是 `hmi_import`
+   工具与控制器 `HmiImport` 操作（按 XML 根对象分派到九个组合，画面名/屏号两处身份改动由静态计划决定）。
+   **L2-a 的算子侧也已完成**：`hmi_edit_property`（纯本地，改控件自身的属性）在真机上验过两组——
+   几何属性（`Top`/`Left` 原值读回）与派生属性（只写 `EndTop`，`Height` 由算子补成 126；只写
+   `FormatPattern`，`FieldLength` 补成 4），两组 `compareReadBack` 均 **0 处意外差异**、编译 0 错误，
+   见同文 §6.2。L2-b（结构级）/ L2-c（模板生成）仍未立项。
+   方案与切分见
+   [`packages/dsh-tia-openness-v17-min/docs/HMI-PLAN.md`](https://github.com/voltarenyah/dsh-automation-suite/blob/main/packages/dsh-tia-openness-v17-min/docs/HMI-PLAN.md)。
+5. **对外能力声明的基线**是调研报告 §5「明确不能实现什么」：不下载、不改控件类型、不支持 Unified、
+   不支持 RT Professional、XML 格式版本绑定。工具描述与 README 都按这个口径写。
+
+**后果**：
+
+- 覆盖矩阵仍是**一份**，HMI 两章（§5.10 = 15 条 + §6.3 = 34 条，共 49 条叶子）逐条更新状态；
+  `matrix:check` 会强制同步。
+- HMI 工具**不进** `src/tools.ts`（它已 193 KB），进 `src/hmi/tools.ts`，符合 D31 第 4 条。
+- 新增能力的固定动作照旧：控制器新操作（TS/C# 双白名单 + 矩阵同步）+ `./hmi` 行 + preset 声明 + 文档。
+- **不为 HMI 扩 `engineeringAccess` 的通用透传**。下游要 HMI 数据就加**具名方法**
+  （如 `readHmiInventory`），不把控制器白名单暴露成公共 API。
+
+**未决（不阻塞 L0/L1）**：
+
+- **面板类型资产能否经项目库搬运**：`library` 模式实测未跑通（白名单问题），
+  用户判断"项目库里的块只能只读、不能改，faceplate 应该同理"是**合理推断但无实证**。
+  这是 L2 的启动前提，不是 L0/L1 的。
+- 派生属性配对表（`Line.Height←端点`、`IOField.FieldLength←FormatPattern`…）只能实测积累，
+  没有官方来源；L1 先建表并标明"未穷举"。
+
+**重审条件**：HMI 能力要独立发版、出现第三方独立维护的 HMI 能力、或需要"装=知情同意"的物理隔离
+（后者要同时拆 C# 控制器，等于两个 Openness 客户端，与"一个 TIA 会话"直接冲突）。三条都来自 D31 原话。
+
+---
+
+## D45 · AWP 用户页面并入 V17 接口插件，先做不依赖控制器的页面侧 ✅
+
+**背景**：调研（[`research/s7-1500-webapp-v17.md`](Research-S7-1500-Webapp-V17)）确认 S7-1500 的自定义页面
+有三条路线，V17 这一代**只有 AWP（SFC 99 / Web DB）能用现成 Openness API 驱动**；WebApp 路线要自建 HTTP
+客户端，排到二期。用户 2026-11-30 定下两条前提：**① agent 可以调工具往工程里写块，不单独立项**；
+**② 参考工程 Web 服务器当前未激活，且今晚没有真机可下载验证渲染，先做不需要 TIA 实机下载的部分。**
+
+**决定**：
+
+1. **不新建插件**，AWP 是 `@automation-suite/tia-openness-v17` 的**第四个能力组**，加一个 `./web` 工具行
+   （D44 的同一套机制）。理由相同：能力边界在控制器，一个宿主只允许一个控制器/一个 TIA 会话。
+2. **`./web` 是唯一不 `inject` 控制器缝的工具行**（`inject: ['tools']`）。它的三件事——页面会不会被编译、
+   标签读不读得到、页面生成——全部可从文本判定，所以最需要它的会话恰恰可能是**没有 TIA Portal** 的那一个。
+3. **规则变成代码，不进 skill**。AWP 的失败**全部是静默的**：手册明写"STEP 7 不会对 HTML 语法进行任何验证"、
+   注释内少一个空格"编译器不会显示错误"、读取区外出现 `:=` 会把页面替换坏、标签解析不到就是空白。
+   一个写 300 个标签引用的模型读回自己的输出也验不出来 → `src/web/awp.ts`（29 项单测）。
+4. **标签可读性必须预检**，不是可选项。`src/web/access-check.ts` 从导出 XML 读块级
+   `DBAccessibleFromWebserver` 与成员级 `ExternalAccessible/Visible`。实测参考工程：**670 可读 / 5 拒绝 /
+   479 无标志**，而 5 个拒绝的正是最想上网页的 `DB_CavityStatus_A/B`(995/997) 与 `DB_CavityIO_A/B`(996/998)
+   加 `VocCommCTR`(951)。不预检的后果是"页面编译通过、下载成功、打开全空白，没有任何地方报错"。
+5. **生成器必须通过它自己的校验器**（生成 → 切片段 → `validateAwp` → 才写文件），这是没有真机时唯一可用
+   的闭环。
+6. **写工程那一半（`GenerateBlocks`）本轮不做**：参考工程 Web 服务器未激活、无真机可下载，生成物没有
+   验收手段。三个待验事实记在 [`packages/dsh-tia-openness-v17-min/docs/WEB-PAGES-PLAN.md`](https://github.com/voltarenyah/dsh-automation-suite/blob/main/packages/dsh-tia-openness-v17-min/docs/WEB-PAGES-PLAN.md) §5.2
+   （服务器是否启用 / `Override` 是否先删后建 / 返回的块清单结构）。
+
+**后果**：
+
+- 覆盖矩阵里「Generating/deleting blocks for user defined pages」由 `none` 改成 **`partial`**，说明写清
+  "页面侧完整、控制器侧未做"及其原因；`matrix:check` 强制同步。
+- 新增动作照旧：`src/web/tools.ts` 的工具改动要 `npm run matrix:build`（已写进包内 `AGENTS.md` §1）。
+- `leader` 声明 `/web`，`expert` 不声明（2026-11-30 `dump-config` 实测：`leader-tia-web` 在
+  `preset-leader` 里、`preset-expert` 里没有）。
+- 生成的页面**只有 `:=` 读取区**：无 JavaScript、无表单、无 `AWP_In_Variable`，所以这一层**不存在写路径**。
+
+**边界（写进工具描述与 README §4.9）**：不生成 Web DB、不下载、不激活服务器；CPU 的全局自动更新
+（默认 10 s）**不作用于**用户页面；不支持绝对地址（手册示例与规则矛盾，报错而不是猜）；不支持二维数组。
+
+**重审条件**：用户有一台能下载的 PLC、能验证页面渲染，就启动 §5 的控制器操作；若"每次改页面都要用户
+下载"成为真实痛点，再评估二期的 WebApp 路线（自建 HTTP 客户端）。
+
+## D46 · AWP 工作流定型：agent 管文本与验收，人管 TIA 点选与下载 ✅
+
+**背景**：D45 的重审条件在 2026-12-01 触发——用户接上真实 PLC（1515F-2 PN，`192.168.1.1`），
+全链路跑通并暴露了三个只有真机能发现的坑（[`acceptance/2026-12-01-awp-real-machine.md`](2026-12-01-Awp-Real-Machine)）。
+
+用户定调（2026-12-01）：**"你最大的价值在于生成 html 网页以及检查用户 web 相关配置是否正确完整，
+需要在 PLC 中配置的那几个地方还是需要用户手动来完成，因为你的工具不支持完全让用户不需介入就填对，
+那还不如让用户自己填，你按照手册告诉用户应该怎么做，做完你检查，检查完你让用户下载。"**
+
+**决定**：
+
+1. **分工按能力边界切，不按便利性切。** agent 做文本（生成 / 校验 / 判读）与验收（登录 PLC 取页面）；
+   人做三件 Openness V17 没有写接口的事：用户管理（`Protection & Security > Users and roles`）、
+   点 `Generate blocks`、下载。划分依据写在 [`../packages/dsh-tia-openness-v17-min/docs/AWP-WORKFLOW.md`](https://github.com/voltarenyah/dsh-automation-suite/blob/main/packages/dsh-tia-openness-v17-min/docs/AWP-WORKFLOW.md)。
+2. **两个新工具，都留在不依赖控制器的 `./web` 行**：
+   - `web_server_config_check`（`src/web/config-check.ts`）：12 个 `Webserver*` 属性按手册判读，14 条规则；
+   - `web_page_live_check`（`src/web/live-check.ts`）：`FormLogin` → 取页面 → 六种 verdict。
+3. **`GenerateUserDefinedPages` 实现了但不暴露成工具。** 控制器侧已实测能生成（`Override` 幂等），
+   但生成物必须先下载才有意义，而 F 激活 PLC 在 V17 Openness 下不可下载（R16）。
+   暴露它只会让 agent 走进"生成完就卡住"的死路；让操作员点按钮，两边都知道自己在做什么。
+4. **`web_server_config_check` 直接吃 `hardware_parameters` 的 `webServer` 对象**，不做第二次读属性：
+   现有工具已经能读全 12 个值，再包一个控制器操作只是重复。
+
+**为什么不尝试"全自动填对"**：不是实现不够。`WebserverHTMLDirectory` / `Default HTMLPage` /
+`ApplicationName` 这三个属性**Openness 能写**（`WriteAttribute` 已存在），但写入后 UI 的
+`Generate blocks` 按钮仍读对话框的输入框；而用户管理**根本没有 API**。缺 API 的那一半
+决定了"全自动"做不到，于是不如把边界说清楚。
+
+**证据**：`src/web/config-check.ts`、`src/web/live-check.ts`、`controller/OperationsWeb.cs`、
+`test/29-web-config-check.test.mjs`（17 项）、`test/30-web-live-check.test.mjs`（12 项）；
+真机记录见 acceptance 文档 §4–§6。
+
+**重审条件**：① Openness 后续版本开放用户管理；② 目标 PLC 是标准（非 F）型号且 `Download` 可走
+Openness——那时"生成 + 下载"能连起来，第 3 条可以重议；③ 出现多页面 + 64 KB 片段切分的真机需求，
+届时片段重组要补验收。
 
 

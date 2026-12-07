@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/reviews/2026-11-01-version-store.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/reviews/2026-11-01-version-store.md) ｜ 同步于 2026-11-24 09:45
+> **只读镜像** ｜ 源文件：[docs/reviews/2026-11-01-version-store.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/reviews/2026-11-01-version-store.md) ｜ 同步于 2026-12-07 09:30
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 版本脚手架：git 做文件版本，事件图 + 时间线投影做工程版本

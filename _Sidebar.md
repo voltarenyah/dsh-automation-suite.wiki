@@ -31,10 +31,16 @@
   - [[Ui-Plugins]]
 - **工作约定**
   - [[Notes-Convention]]
+- **其他**
+  - [[Knowledgebase-Plan]]
+  - [[Lad-Understanding-Plan]]
+  - [[Plugin-Consolidation-Audit]]
+  - [[Real-Machine-Acceptance]]
+  - [[Version-Control-Plan]]
 
 **归档**
 
-<details><summary>发布记录（9）</summary>
+<details><summary>发布记录（10）</summary>
 
 - [[Release-Desktop]]
 - [[Release-v0.1.5]]
@@ -45,10 +51,11 @@
 - [[Release-v0.2.4]]
 - [[Release-v0.2.5]]
 - [[Release-v0.2.6]]
+- [[Release-v0.2.7]]
 
 </details>
 
-<details><summary>评审记录（9）</summary>
+<details><summary>评审记录（11）</summary>
 
 - [[Review-2026-10-26-Commit-Workflow]]
 - [[Review-2026-10-27-Change-Bundle-Design]]
@@ -59,14 +66,20 @@
 - [[Review-2026-11-03-Project-Text-Spike-Checklist]]
 - [[Review-2026-11-03-Project-Text-Translation-Workflow]]
 - [[Review-2026-11-16-Multi-Commit-At-Same-Checksum]]
+- [[Review-2026-11-25-Commit-Without-Tia]]
+- [[Review-2026-11-28-Ladder-Projection-Defects]]
 
 </details>
 
-<details><summary>调研（3）</summary>
+<details><summary>调研（7）</summary>
 
 - [[Research-Drawing-Plugin-Plan]]
 - [[Research-Electrical-Drawings-See-Swt2-Pei]]
+- [[Research-Lad-Corpus-Inventory]]
+- [[Research-Openness-Hmi-V17]]
 - [[Research-Project-Dashboard-Feasibility]]
+- [[Research-S7-1500-Webapp-V17]]
+- [[Research-Tia-Lad-Structure-Rules]]
 
 </details>
 

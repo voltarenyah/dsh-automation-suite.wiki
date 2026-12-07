@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/reviews/2026-10-26-commit-workflow.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/reviews/2026-10-26-commit-workflow.md) ｜ 同步于 2026-11-24 09:45
+> **只读镜像** ｜ 源文件：[docs/reviews/2026-10-26-commit-workflow.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/reviews/2026-10-26-commit-workflow.md) ｜ 同步于 2026-12-07 09:30
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 提交工作流复盘：`sync → diff → 读逻辑 → commit message`

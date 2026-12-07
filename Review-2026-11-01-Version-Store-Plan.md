@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/reviews/2026-11-01-version-store-plan.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/reviews/2026-11-01-version-store-plan.md) ｜ 同步于 2026-11-24 09:45
+> **只读镜像** ｜ 源文件：[docs/reviews/2026-11-01-version-store-plan.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/reviews/2026-11-01-version-store-plan.md) ｜ 同步于 2026-12-07 09:30
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 版本库实施计划：分阶段、验收标准、回滚

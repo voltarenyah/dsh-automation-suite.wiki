@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/ui-changes-panel-plan.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/ui-changes-panel-plan.md) ｜ 同步于 2026-11-24 09:45
+> **只读镜像** ｜ 源文件：[docs/ui-changes-panel-plan.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/ui-changes-panel-plan.md) ｜ 同步于 2026-12-07 09:30
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # Changes 面板：右侧栏「未提交变更」+ 提交工作流（方案设计）

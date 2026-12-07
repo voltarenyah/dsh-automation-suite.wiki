@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/simulation-plcsim-advanced.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/simulation-plcsim-advanced.md) ｜ 同步于 2026-11-24 09:45
+> **只读镜像** ｜ 源文件：[docs/simulation-plcsim-advanced.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/simulation-plcsim-advanced.md) ｜ 同步于 2026-12-07 09:30
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # PLCSIM Advanced 接入评估：从「静态编译验证」到「动态运行验证」

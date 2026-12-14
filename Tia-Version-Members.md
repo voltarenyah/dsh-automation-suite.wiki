@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/tia-version-members.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/tia-version-members.md) ｜ 同步于 2026-12-07 09:30
+> **只读镜像** ｜ 源文件：[docs/tia-version-members.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/tia-version-members.md) ｜ 同步于 2026-12-14 13:53
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 接口插件族的多成员形态：V17 / V18 如何共存、如何替换

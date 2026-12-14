@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/architecture.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/architecture.md) ｜ 同步于 2026-12-07 09:30
+> **只读镜像** ｜ 源文件：[docs/architecture.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/architecture.md) ｜ 同步于 2026-12-14 13:53
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 目标架构：接口插件族与两个工程插件

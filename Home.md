@@ -2,7 +2,7 @@
 
 本 wiki 是仓库 `docs/` 的**只读镜像**，由脚本定期从本地仓库同步。**不要直接在这里改内容**——每页顶部都有源文件链接，改仓库里的文件、push，下次同步会覆盖本页。
 
-> 仓库：https://github.com/voltarenyah/dsh-automation-suite ｜ 看板：https://github.com/users/voltarenyah/projects/2 ｜ 同步于 2026-12-07 09:30
+> 仓库：https://github.com/voltarenyah/dsh-automation-suite ｜ 看板：https://github.com/users/voltarenyah/projects/2 ｜ 同步于 2026-12-14 13:53
 
 ## 产品文档
 
@@ -67,7 +67,7 @@
 
 ## 归档
 
-<details><summary>发布记录（10 篇）</summary>
+<details><summary>发布记录（11 篇）</summary>
 
 - [桌面安装包发布流程](Release-Desktop)
 - [dsh-automation-suite 0.1.5](Release-v0.1.5)
@@ -79,6 +79,7 @@
 - [dsh-automation-suite 0.2.5 — plugin installation, simulation snapshots, safer sync](Release-v0.2.5)
 - [dsh-automation-suite 0.2.6 — release gates, handoff provenance, local-only source index](Release-v0.2.6)
 - [dsh-automation-suite 0.2.7 — version-control split, ladder reading, compile visibility](Release-v0.2.7)
+- [dsh-automation-suite 0.2.8 — HMI and user pages, and instructions before writing](Release-v0.2.8)
 
 </details>
 

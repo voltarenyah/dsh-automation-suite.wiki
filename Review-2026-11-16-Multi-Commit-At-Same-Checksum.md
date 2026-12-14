@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/reviews/2026-11-16-multi-commit-at-same-checksum.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/reviews/2026-11-16-multi-commit-at-same-checksum.md) ｜ 同步于 2026-12-07 09:30
+> **只读镜像** ｜ 源文件：[docs/reviews/2026-11-16-multi-commit-at-same-checksum.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/reviews/2026-11-16-multi-commit-at-same-checksum.md) ｜ 同步于 2026-12-14 13:53
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 同一 PLC checksum 下的多次提交：现状拆解与优化方案

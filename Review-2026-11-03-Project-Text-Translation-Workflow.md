@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/reviews/2026-11-03-project-text-translation-workflow.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/reviews/2026-11-03-project-text-translation-workflow.md) ｜ 同步于 2026-12-07 09:30
+> **只读镜像** ｜ 源文件：[docs/reviews/2026-11-03-project-text-translation-workflow.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/reviews/2026-11-03-project-text-translation-workflow.md) ｜ 同步于 2026-12-14 13:53
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 项目文本翻译：端到端工作流（v1 定义）

@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/simulation-workspaces.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/simulation-workspaces.md) ｜ 同步于 2026-12-07 09:30
+> **只读镜像** ｜ 源文件：[docs/simulation-workspaces.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/simulation-workspaces.md) ｜ 同步于 2026-12-14 13:53
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 仿真快照的工作区存储与复用（Case A）

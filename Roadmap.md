@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/roadmap.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/roadmap.md) ｜ 同步于 2026-12-07 09:30
+> **只读镜像** ｜ 源文件：[docs/roadmap.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/roadmap.md) ｜ 同步于 2026-12-14 13:53
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 路线图与现状
@@ -18,8 +18,8 @@
 | 名称 | 对应层 | 状态 | 落地位置 |
 |---|---|---|---|
 | 工控软件接口插件族（软件版本：V17/V18…；能力不拆包，由 preset 装配，D31） | ① 接入层 | 🟡 已有 **V17** 成员 | `packages/dsh-tia-openness-v17-min` |
-| 工程上下文插件 | 作用域（横向） | 🟡 **部分实现**（9 个工具、133 项单测：`create_engineering_project` 把工程接进 workspace —— 按 `source_project` 的类型打开 `.ap17` 或取回 `.zap17`（解包到 `tia/`）—— 另存 + 重建源文件树 + 经【缝 B】逐设备触发图谱建库；`project_status` 只读；`project_sync` 只写树、不提交；`workspace_describe` 不打开 TIA 描述任意 workspace、`import_preflight` 在导入前报告语言/依赖/同名；`handoff_export` / `import` / `status` 把受管工程封成带 `UserFiles` marker 的 `.zap17`。**版本历史已移出**：提交/差异/历史/账本归 `@automation-suite/version-control`（D41），create 经 `versionControl` 服务记基线，插件缺席时导入照常成功） | `packages/dsh-engineering-context` |
-| 版本历史插件 | ③ 管理与协作层 | ✅ **已实现**（10 个工具、54 项单测、`versionControl` 服务；三条行 `/record` `/read` `/diff` + 宿主行；`project_commit` 关掉 TIA 也能跑，D41） | `packages/dsh-engineering-version-control` |
+| 工程上下文插件 | 作用域（横向） | 🟡 **部分实现**（9 个工具、136 项单测：`create_engineering_project` 把工程接进 workspace —— 按 `source_project` 的类型打开 `.ap17` 或取回 `.zap17`（解包到 `tia/`）—— 另存 + 重建源文件树 + 经【缝 B】逐设备触发图谱建库；`project_status` 只读；`project_sync` 只写树、不提交；`workspace_describe` 不打开 TIA 描述任意 workspace、`import_preflight` 在导入前报告语言/依赖/同名；`handoff_export` / `import` / `status` 把受管工程封成带 `UserFiles` marker 的 `.zap17`。**版本历史已移出**：提交/差异/历史/账本归 `@automation-suite/version-control`（D41），create 经 `versionControl` 服务记基线，插件缺席时导入照常成功） | `packages/dsh-engineering-context` |
+| 版本历史插件 | ③ 管理与协作层 | ✅ **已实现**（10 个工具、69 项单测、`versionControl` 服务；三条行 `/record` `/read` `/diff` + 宿主行；`project_commit` 关掉 TIA 也能跑，D41；**多 PLC 工程可版本化**：一个 commit 收录 N 台设备，schema 2，D47） | `packages/dsh-engineering-version-control` |
 | 工程知识库（KB） | 跨层：把对话结论固化成可检索的结论资产 | ✅ **P1–P3 已落地并验收**（脚本 22 项 + 插件 8 项单测；`/read` 挂 leader+expert、`/write` 仅 leader；HF48e 4 条种子；测试环境对话级 `kb_recall → kb_read` 通过） | `packages/dsh-engineering-knowledge`、`scripts/kb.mjs`；设计 [`knowledgebase-plan.md`](Knowledgebase-Plan)，D43 |
 | 工程知识图谱插件 | ② 语义层 | 🟡 **部分实现**（引擎 + 协议 + 8 个工具 + `knowledgeGraph` 服务；**已登记进蓝图**，并被族 2 的工作流调用） | `packages/dsh-engineering-graph` |
 | Web GUI 视图插件（PLC Blocks / TIA 控制台 / Versions） | 跨层：只读 ② 的落盘产物与会话事件 | ✅ 三个都在跑（前两个已有，**Versions 2026-11-02 落地**；见 §1.1） | `packages/dsh-ui-plc-source`、`packages/dsh-ui-tia-console`、`packages/dsh-ui-versions` |
@@ -180,7 +180,7 @@ mark 走稳定钩子 `data-slot="conversation.hero.brand.mark"`，保留原生 `
 | 白名单 + 事务 + 写后读回验证 + dry-run 默认开 | ✅ | 控制器只接受 40 个操作；`ExclusiveAccess` + `Transaction`；`matrix:check` 逐条比对插件侧 `OPERATIONS` |
 | 子进程生命周期（`ctx.effect`、超时终止与重启） | ✅ | 71 项测试中 70 通过 / 1 跳过（实测 2026-10-14）；真实宿主加载/退出验证 |
 | **给工程上下文插件的服务 `engineeringAccess`**（缝 A / D12） | ✅ | `packages/dsh-tia-openness-v17-min/src/access.ts` + `test/08-access-service.test.mjs`（9 项）；该包 `docs/decisions.md` **D20** |
-| **AWP 用户页面全链路**（生成 / 校验 / 配置判读 / 真机在线验收） | ✅ | 2026-12-01 真机跑通（1515F + 868 块工程，`packages/dsh-tia-openness-v17-min/docs/acceptance/2026-12-01-awp-real-machine.md`）：页面 HTML → 生成 Web DB + 片段 DB → 下载 → 取回真值（`:="ReadProgramAlarm_DB".OperateMode:` 渲染为 `3`）。5 个工具在 `./web` 行，**不依赖控制器**；分工见 `docs/AWP-WORKFLOW.md`，决策 **D45/D46** |
+| **AWP 用户页面全链路**（生成 / 校验 / 配置判读 / 真机在线验收） | ✅ | 2026-12-01 真机跑通（1515F + 868 块工程，[`docs/acceptance/2026-12-01-awp-real-machine.md`](2026-12-01-Awp-Real-Machine)）：页面 HTML → 生成 Web DB + 片段 DB → 下载 → 取回真值（`:="ReadProgramAlarm_DB".OperateMode:` 渲染为 `3`）。5 个工具在 `./web` 行，**不依赖控制器**；分工见 `docs/AWP-WORKFLOW.md`，决策 **D45/D46**。2026-12-09 pilot 真机又验证了**可选内联灯/仪表组件层**（`layout.components`，`JS OK · ATTR OK`），记录见 [`docs/acceptance/2026-12-09-awp-js-components.md`](2026-12-09-Awp-Js-Components)，决策 **D49** |
 | 随包出货的 Openness 知识库 skill（文档交付物的雏形） | 🟡 | `skills/`（31 个上游 SKILL.md + 路由 skill）；**尚未逐能力覆盖"何时/怎么/数据怎么用"三问** |
 
 ### 缺口
@@ -438,15 +438,19 @@ mark 走稳定钩子 `data-slot="conversation.hero.brand.mark"`，保留原生 `
   族内多成员的形态已定 —— 一族多包、插件页 bundle 开关激活、同一时刻只一个、先到先占互斥（**D36**），
   做 V18 时照 [`tia-version-members.md`](Tia-Version-Members) 执行；
 - **更多工程对象**：硬件组态、HMI、库、多用户、在线下载/上传与比较（按 D1 的维度分组，由 D31 决定装配）；
-  **HMI 的 L0/L1 已实现**（`@automation-suite/tia-openness-v17` 的 `./hmi` 行，决策 **D44**）：
-  `hmi_inventory` / `hmi_screen_detail` / `hmi_export` / `hmi_compile` / `hmi_validate` / `hmi_cross_check`
-  六个只读工具，方案见 [`packages/dsh-tia-openness-v17-min/docs/HMI-PLAN.md`](https://github.com/voltarenyah/dsh-automation-suite/blob/main/packages/dsh-tia-openness-v17-min/docs/HMI-PLAN.md)，
+  **HMI 的 L0/L1 与 L2-a 已实现**（`@automation-suite/tia-openness-v17` 的 `./hmi` 行，决策 **D44**），
+  共 **8 个工具**：读侧六个 `hmi_inventory` / `hmi_screen_detail` / `hmi_export` / `hmi_compile` /
+  `hmi_validate` / `hmi_cross_check`，写侧两个 `hmi_import`（整屏/变量表/文本列表等九类对象）与
+  `hmi_edit_property`（几何/派生属性算子）。方案见
+  [`packages/dsh-tia-openness-v17-min/docs/HMI-PLAN.md`](https://github.com/voltarenyah/dsh-automation-suite/blob/main/packages/dsh-tia-openness-v17-min/docs/HMI-PLAN.md)，
   能力事实见 [`research/openness-hmi-v17.md`](Research-Openness-Hmi-V17)。经典 HMI 是
-  「整屏 XML 交换 + 编译」，**没有控件级对象模型、没有下载**。**L2-a（属性级编辑）已开工**：
-  真机往返先跑通（`verdict = identical`、`totalChanges = 0`、9083 个属性，见
-  [`HMI-L2-PRECONDITIONS.md`](https://github.com/voltarenyah/dsh-automation-suite/blob/main/packages/dsh-tia-openness-v17-min/docs/HMI-L2-PRECONDITIONS.md) §6.1），
-  随之落地第七个工具 `hmi_import`（导入整屏/变量表/文本列表等九类对象，画面名与屏号两处身份改动
-  由静态计划决定）。L2-b（结构级）/ L2-c（模板生成）仍待立项。
+  「整屏 XML 交换 + 编译」，**没有控件级对象模型、没有下载**。**L2-a（属性级编辑）已跑通真机**：
+  往返 `verdict = identical`、`totalChanges = 0`、9083 个属性（
+  [`HMI-L2-PRECONDITIONS.md`](https://github.com/voltarenyah/dsh-automation-suite/blob/main/packages/dsh-tia-openness-v17-min/docs/HMI-L2-PRECONDITIONS.md) §6.1）；
+  属性算子两组真机结果（几何 14/14 步、派生 16/16 步，编译 0 错误）见同文 §6.2。
+  **AWP 用户页面全链路已跑通**（`./web` 行，5 个工具，**不持控制器**）：真机记录见
+  [`docs/acceptance/2026-12-01-awp-real-machine.md`](2026-12-01-Awp-Real-Machine)，
+  分工见该包 `docs/AWP-WORKFLOW.md`。L2-b（结构级）/ L2-c（模板生成）仍待立项。
   L3（不经 XML 的直接控件编辑、下载、Unified）不做；WinCC Unified 在 V17 程序集里不存在；
 - **其它厂商的工程软件**：**当前只规划 Rockwell，其他厂商暂无计划**（D11）；
 - **仿真 / 运行态**：S7-PLCSIM Advanced 的接入评估与方案见 [`simulation-plcsim-advanced.md`](Simulation-Plcsim-Advanced)（提案：独立插件 `@automation-suite/plcsim-advanced`；**全链路已跑通**：TIA V17 + PLCSIM V7 TCP/IP，`adopt_open_project` → `download` → RUN → 51 标签 → Bool 读写；**两次一次性人工前置**：工程 PLC 配子网/IP、TIA UI 接受首次证书——证书是**每台新虚拟设备一次**（新实例=新 MAC=新自签名证书），`resume` 同一快照则完全跳过；**后续快速复用**：首次成功后 `snapshot`，下次 `resume` 直接启动（无需 TIA/重下）；启动仿真前先 `simulation_instance(action="snapshots")` 扫描工作区 `<workspace>/.dsh/simulation/` 存档并问用户"用旧快照还是新建"，有存档时 `create` 需 `confirm_new=true` 才放行；存档根按会话工作区推导（0.2.5 前误取宿主进程 cwd）；Softbus 仅 V20 可用（V17 Openness 只枚举 TCP/IP）；**专项仿真项目（一个测试任务一个 TIA 工程）暂缓，原因与重启条件见 [`simulation-workspaces.md`](Simulation-Workspaces) §2；受管工程 + PLCSIM 快照的工作区存储、来源绑定（manifest v2）、stale 提示与 `snapshot_remove` 已落地（**D37**，方案见同文）；专项仿真项目未排期、未改状态**）；
@@ -464,7 +468,7 @@ mark 走稳定钩子 `data-slot="conversation.hero.brand.mark"`，保留原生 `
 
 ---
 
-## 9. 0.2.8 计划（进行中）
+## 9. 0.2.8 计划（已发布 2026-12-08）
 
 > 决定的依据全部在接口插件的 [`decisions.md`](https://github.com/voltarenyah/dsh-automation-suite/blob/main/packages/dsh-tia-openness-v17-min/docs/decisions.md) D35–D40。
 > 本节只回答"做什么、按什么顺序、怎么算完成"；状态与根 `README.md` §2 同步维护。
@@ -482,29 +486,56 @@ mark 走稳定钩子 `data-slot="conversation.hero.brand.mark"`，保留原生 `
 | 序 | 任务 | 依赖 | 产出 | 状态 |
 |---|---|---|---|---|
 | T1 | 帮助离线索引构建器：解包 `Help/en-US` 的指令相关 zip → 按页切分 → 生成索引（名称、简述、适用 CPU、来源页）与原文切片 | 无 | 构建脚本 + 生成的索引进包；**发布前先确认正文能否分发**（D35 冲突 → 已答，见 D40） | ✅ 2026-12-06（`aafba81`）：1466 主题 / 1235 指令 / 848 带参数表；正文不随包（D40） |
-| T2 | 指令检索与文档工具：按关键词 / 名称筛索引；按名称取单条文档（原文 + 增强层），输出截断到约 8k 字符 | T1 | 两个只读工具 + 覆盖矩阵重新生成（`matrix:build`） | ✅ 2026-12-06（`5f2d3f8`）：`instruction_search` / `instruction_doc`；`instructions/aliases.json` 65 组 XML↔文档名对照，8 条标 `unconfirmed` |
-| T3 | 指令实验室项目：用户建项目；agent 逐条放置常用指令、导出 XML、分析形态，写入增强层 | 用户建项目 | 每条指令的增强层（标注来源与验证状态） | 🟡 前置已完成，本体在做：语料 471 个含代码块只有 70 种 `<Part>`，29 个块即全覆盖（`instrument-samples/`，5.98 MB）；增强层 16 条由子 agent 编写中 |
-| T4 | 编译验证闭环：实验室里导入 XML 范例 → 编译 → 结果回填增强层的"已编译验证"标记 | T3 | 验证记录 + 临时块删除记录 | ⬜ 未开始（依赖 T3） |
+| T2 | 指令检索与文档工具：按关键词 / 名称筛索引；按名称取单条文档（原文 + 增强层），输出截断到约 8k 字符 | T1 | 两个只读工具 + 覆盖矩阵重新生成（`matrix:build`） | ✅ 2026-12-06（`5f2d3f8`）：`instruction_search` / `instruction_doc`。别名表已扩到 **83 组**：`unconfirmed` 全部清零（`e05e62e`、`9b0f6a1`）；修了"按需求描述搜不到"（退掉 `SD`/`SS` 等 retired、多词分词、按摘要匹配度排序） |
+| T3 | 指令实验室项目：用户建项目；agent 逐条放置常用指令、导出 XML、分析形态，写入增强层 | 用户建项目 | 每条指令的增强层（标注来源与验证状态） | ✅ 2026-12-08：**68 条增强层**，全部 `compiled`。三个来源：SWT2 语料 29 个块（70 种 `<Part>`）、用户手写的 `LGF_Demo/FB_BasicInstructions_Gap`（5 条缺口）、用户手写的 `LGF_Demo/FB_BasicInstructions_LAD`（17 条 Move 组） |
+| T4 | 编译验证闭环：实验室里导入 XML 范例 → 编译 → 结果回填增强层的"已编译验证"标记 | T3 | 验证记录 + 临时块删除记录 | ✅ 2026-12-08：每条增强层都对应一次 TIA 导入 + 编译（零错误零警告） |
 | T5 | 批注约定：固定前缀格式、清理工具（按段 / 块 / 全部，只删 dsh 批注）、批注语言规则 | 无 | 批注格式约定 + 清理工具 | ✅ 2026-12-06（`97b9de0`）：`[dsh …]` 约定 + `network_comments`（`list` / `remove`，`dry_run` 默认 true） |
 | T6 | 知识图谱侧：带 dsh 前缀的批注不作为"业务意图"的唯一依据（标记或排除） | T5 | 图谱侧标记 | ✅ 2026-12-06：**核实后无需改代码** —— 图谱只读网络的 `Title`，从不读 `Comment`。见 LAD-09；T5 文档里的风险提示已更正 |
+| T7 | 指令实验室占位块：待补指令按面板分组放进 `FB_BasicInstructions_LAD`，每条一个空 network + 标题 + 分组注释 + 状态标注，供用户逐条调用后回灌 | T3 | 带状态标注的实验室块 | ✅ 2026-12-08：**112 个 network**（44 已学习 / 68 待用户调用）。legacy 32 条按决策删除 |
 
 T1 与 T5 互不依赖，可以并行。T2 之后才能让 agent 真正"先挑、再读、再写"。
 
 ### 9.3 验收口径
 
 - **指令链路**：agent 在不看参照网络的情况下，从需求挑出指令、读文档、写 XML，导入实验室项目后**编译零错误**。
-  先用 TON、Move、Eq 三条做样例；全部常用指令完成前不宣称"会用指令"。
-- **增强层**：每条指令的 XML 用法都标明来源（实验室项目的哪次导出）与验证状态，两者不混写。
+  已达成：68 条增强层全部经 TIA 导入 + 编译，零错误零警告。
+- **增强层**：每条指令的 XML 用法都标明来源（哪个工程、哪个块、哪次导出）与验证状态，两者不混写。
+  实测还发现版本号与引脚名**不能按分组类推**，见 9.5。
 - **批注**：改动段的批注带固定前缀；同一段多次修改后批注按时间累积；清理工具不删用户注释。
 - **工程纪律**：改动 `src/*.ts` 后重新生成覆盖矩阵；索引与增强层不写进 `skills/`（上游同步目录）。
 
-### 9.4 风险
+### 9.4 覆盖现状（2026-12-08）
+
+以操作员提供的 TIA V17 右侧 **Basic instructions** 面板为权威清单，共 **166 条**：
+
+| 指标 | 数量 | 说明 |
+|---|---|---|
+| 帮助索引覆盖 | 164 / 166（98.8%） | 只有 `SHUT_DOWN` 无帮助页 |
+| 有 XML 用法文档 | **68 / 166（41.0%）** | 全部 `compiled` |
+| 待补（已排除 legacy） | **68** | 数学 14、程序控制 12、比较 VARIANT 11、字逻辑 7、移动 6、位逻辑 6、IEC 定时器 5、移位 4、转换 3 |
+| legacy（不学、不主动使用） | 41 | 旧定时器 10、旧计数器 6、`FieldRead`/`FieldWrite`/`BLKMOV`/`UBLKMOV`/`FILL`、`SCALE`/`UNSCALE`、Legacy 文件夹 9 条 |
+
+判据与代码里的 `isLegacy()` 同一条规则：帮助页面包屑以 `Legacy` 或 `SIMATIC Timers` 开头。
+68 条待补已放进 `FB_BasicInstructions_LAD` 的空 network，标题后缀「（待用户调用）」。
+
+### 9.5 风险
 
 - ~~**西门子帮助正文能否随发行版分发**~~：**已定**（D40）——索引、参数表与我们自己的摘要随包，
   散文正文不随包、只在 `--with-prose` 时写到 gitignore 目录。`instructions:check` 会拦住任何把正文写进页面的改动。
-- **指令覆盖有限**：0.2.8 只能覆盖约 40 条常用指令，其余指令只能给文档，验证标记为"未验证"。
-  语料实测缺口 5 条（`CTD` / `CTUD` / `ROUND` / `SEL` / `MUX`），需另建 TIA 项目补。
+- **剩余 68 条没有源 XML**：两个现有工程已挖尽（SWT2 的 70 种 `<Part>` 全覆盖；
+  LGF_Demo 的 169 个块几乎全是 SCL，不含 `<Part>`）。要覆盖只能由操作员在 TIA 里逐条调用后导出。
+  在此之前这 68 条只能查参数表、**不能照写 XML**——渲染时会明确警告不要凭文档写。
 - **预检不管指令语义**：D34 的预检只查结构，指令名、版本、引脚是否真实存在要靠 T4 的编译验证。
-- **`Part Version` 不是常量**：`TON`/`TOF` 在 SWT2 里同时存在 `1.0` 与 `1.4`，
-  所以增强层的版本只能记"在某工程观察到"，不能写单一答案。
+- **`Part Version` 不是常量，也不能按分组类推**：`TON` 在 SWT2 同时存在 `1.0` 与 `1.4`
+  （1.4 是故障安全变体，带 `f_user_card`/`codedbool_type`）；`SEL` 是 `1.4`，
+  而 `MUX`/`ROUND` 完全不带版本。缺样本时版本号是"未知"，不是"默认值"。
+- **元素名与菜单名大面积不同**：`MOVE_BLK`→`MoveBlockI`、`UMOVE_BLK`→`MoveBlockU`（`U` 前缀变后缀）、
+  `ROUND`→`Round`、`MUX`→`Mux`、`SEL`→`SEL`、`MOD`→`Mod`、`?=`→`?=`（字面符号）。
+  同组内写法不统一，照抄菜单必错。
+- **引脚大小写同组内分三种风格**：`MoveBlockI` 是 `en/in/count/out`；
+  `SCATTER`/`GATHER` 是 `en/IN/OUT`；`ReadFromArrayDB` 是 `en/db/index/Ret_Val/value`，
+  且 `GATHER_BLK` 的计数引脚叫 `COUNT_OUT` 而 `SCATTER_BLK` 的叫 `count`。
+- **保存不会随关闭自动发生**：`CloseProject(save:true)` 在本机实测**不写盘**
+  （`.ap17` 的 mtime 不变，重开仍是旧内容；导入报告成功但内容未持久化）。
+  必须先显式调用 `SaveProject` 并校验 `.ap17` 的 mtime 变了，再关闭、再重开导出核对。
 

@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/decisions.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/decisions.md) ｜ 同步于 2026-12-07 09:30
+> **只读镜像** ｜ 源文件：[docs/decisions.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/decisions.md) ｜ 同步于 2026-12-14 13:53
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 决策记录（发行版级）
@@ -1799,6 +1799,8 @@ P3 落包时把 `kb.mjs` 的校验逻辑搬进包（脚本保留为无需构建�
 - `leader` 声明 `/web`，`expert` 不声明（2026-11-30 `dump-config` 实测：`leader-tia-web` 在
   `preset-leader` 里、`preset-expert` 里没有）。
 - 生成的页面**只有 `:=` 读取区**：无 JavaScript、无表单、无 `AWP_In_Variable`，所以这一层**不存在写路径**。
+  > 2026-12-09 更新：见 **D49**。只读页可以可选地内联灯/仪表展示脚本（`layout.components`，默认关闭）；
+  > 写路径仍零 JS，`AWP_In_Variable` 仍未进生成器。
 
 **边界（写进工具描述与 README §4.9）**：不生成 Web DB、不下载、不激活服务器；CPU 的全局自动更新
 （默认 10 s）**不作用于**用户页面；不支持绝对地址（手册示例与规则矛盾，报错而不是猜）；不支持二维数组。
@@ -1842,4 +1844,150 @@ P3 落包时把 `kb.mjs` 的校验逻辑搬进包（脚本保留为无需构建�
 Openness——那时"生成 + 下载"能连起来，第 3 条可以重议；③ 出现多页面 + 64 KB 片段切分的真机需求，
 届时片段重组要补验收。
 
+
+
+---
+
+## D47 · 多 PLC 工程可版本化：一个 commit 收录 N 台设备（schema 2）✅
+
+**背景**：GitHub issue #1。含 2 个 PLC 的工程能导入（`create_engineering_project` 逐台导出、逐台建库），
+但导入之后版本闭环全部不可用：`project_commit` / `project_sync` / `project_version_verify` /
+`project_history` 一律 `multiple_plc_unsupported`；`project_version_reindex` 逐台能跑，可
+`versions.commit_sha` 是主键、`baseline_snapshots` 没有 device 列，后一台**覆盖**前一台
+（实测快照 10 → 7 → 10），而 `project_version_query` 仍报告健康——这是最贵的一类缺陷。
+
+**决定**：走"多设备可用"路线（issue 的 A+B），把边界做在语义正确的一侧。
+
+1. **一个 commit = 一个版本，可以装 N 台设备。** `project_commit` 不带 `device` 时提交
+   `source/` 下**全部**设备树——多 PLC 工程本来就是一个工程，拆成多次提交只会让"一次设计变更"
+   散在多个版本里。带 `device` 仍然只提交那一台（小提交的逃生门）。
+2. **Schema 2 的存储形态**（`src/version/schema.ts`）：
+   - `versions` 仍是一行一个 commit，新增 `devices` 列（JSON 数组）；
+   - 新表 `version_devices`（PK `(commit_sha, device)`）承载**逐设备**的
+     op / checksum / checksum_prev / state_id / state_id_prev / objects；
+   - `change_events`、`block_timeline`、`baseline_snapshots` 都加 `device` 列，
+     身份分别是 `(commit, device, object_key)`、`(device, block_key, seq)`、`(device, object_key)`；
+   - 图节点改成 `object:<device>:<key>`，并补 `Device` 节点与 `HAS_DEVICE` / `BELONGS_TO` 边。
+3. **`versions.device` / `plc_checksum` / `state_id` 保留单 PLC 语义**（描述**第一台**），
+   所以只有一个 PLC 的工作区读到的仍是原来的值；完整真相在 `version_devices`。
+4. **1 → 2 迁移是 drop-and-recreate，不逐行搬。** 主键就是被改的东西（`ALTER TABLE` 改不了），
+   而 store 是**派生索引**——`project_version_reindex` 能从 git 重建。逐行迁移是额外代码、
+   零新增信息。`documents` / `doc_*` 不动（它们索引外部文件，不是 git）。
+5. **读工具不再要求 device**：`project_history` / `project_version_verify` / `project_version_reindex`
+   不带 device 就覆盖全部设备；只有"两台 PLC 恰好同名块"这种歧义才需要点名。
+   `project_sync` 新增 `device` 参数——一次 sync 仍只重写一棵树。
+
+**为什么不走"边界做干净"（issue 的 C）**：那等于把"按 PLC 拆工作区"的代价转嫁给用户，
+而真实工程里一条产线 2–5 个 CPU 是常态，拆开还会破坏"一次设计变更=一个版本"。
+
+**证据**：`src/version/schema.ts`（schema 2 + `VERSION_MIGRATION_DROP`）、`src/version/store.ts`
+（`#migrate`）、`src/version/write.ts`（`version_devices` / 逐设备事件与时间线 / 全设备 replay）、
+`src/commit.ts`（多设备 plan/trailer）、`src/device.ts`（`resolveDevicesFromDisk`）、
+`packages/dsh-engineering-context/src/device.ts`（`resolveDeviceFromTia(+requested)`）、
+`packages/dsh-engineering-context/src/tools/status.ts`（多 PLC 时 `nextAction=select_device`，
+文案不再说 "no project / no PLC"）、
+测试 `test/24-multi-device.test.mjs`（7 项：基线 2 设备 / 一个 commit 两设备 / 全量 replay /
+跨设备 history / verify / query / v1 迁移）与 `test/09-status-sync.test.mjs` 的 3 项多 PLC 用例；
+套件 69/69（version-control）+ 136/136（engineering-context）通过。
+
+**重审条件**：① 出现"一个工作区挂多个工程"的需求（那属于 issue #4 的多实例，不是本条）；
+② 逐设备 checksum 取值在控制器侧变成一次工程级调用时，`project_sync` 可以一次同步全部设备，
+届时第 5 条的"一次只重写一棵树"可以放开。
+
+
+---
+
+## D48 · AWP 写回能力：真机跑通，但默认不开放给生成器 ⏸
+
+**背景**：D45/D46 把 AWP 定型为**只读**，D45 甚至把"无表单、无 `AWP_In_Variable`、这一层不存在写路径"
+写成了页面生成物的一条性质。用户 2026-12-09 要求探索边界：
+"网页目前只有变量读取，能否加变量写回功能？" → 拍板走 **A 方案（直写工艺量）**，
+条件是**只用 HF48e 这个页面做测试**，"直连真实 PLC，只用于测试没有安全风险"。
+
+**实测结论**（2026-12-09，`pilot_1` / `PEI_1` / 1515F-2 PN / FW V2.9 / `HF48e` / admin 全权限）：
+
+1. **写回可用**：`AWP_In_Variable` + 表单 POST 把 `"Recipe_Cav_A".Working.BP_Temp` 从 `0.0` 写成 `42.5`，
+   另发一个独立 GET 读回仍是新值。
+2. **父结构的 `ExternalWritable=true` 会继承到子成员**：`BP_Temp` 自身**没有**该属性，照样能写。
+   → 可写性判定必须沿路径向上找，**只看叶子会大面积误判**。
+3. **失败的形态全是静默的**：`abc`、空值 → HTTP 200、页面正常、变量不变、无任何报错。
+   `99999` 直接接受，**没有范围检查**。
+4. **写作用域 = 声明它的那个页面**：把同样字段 POST 到未声明该变量的页面，变量纹丝不动。
+5. **写权限与 Web API 是两套模型**：同一个 admin，AWP 写成功而 `PlcProgram.Read/Write`
+   返回 `Permission denied`。→ **不能用一个通道的结果推断另一个**。
+
+**决定**：
+
+1. **写回能力进入 `web_page_generate` 前必须先有安全模型，本轮不做。** 插件侧仍是只读
+   （`src/web/tools.ts` 未改）。理由：直写会与 PLC 逻辑抢同一个变量，且页面侧的任何校验
+   （`min`/`max`/`type=number`）都能被一个手工 POST 绕过——手册明说限值要在**用户程序**里做。
+   在插件里"默认能生成写页面"等于批量制造没有服务端护栏的写入点。
+2. **参考实现放在工程工作区，不进插件**：`0.2.5/pilot/web-src/awp-write.mjs`（渲染 + 7 条校验）
+   + `test-write.mjs`（17 项，做过 3 次变异验证）。它是纯文本模块，将来搬进 `src/web/` 不需要改设计。
+3. **知识与规则落到文档**：[`packages/dsh-tia-openness-v17-min/docs/AWP-WRITE.md`](https://github.com/voltarenyah/dsh-automation-suite/blob/main/packages/dsh-tia-openness-v17-min/docs/AWP-WRITE.md)。
+   写回页的硬规则：声明与表单相邻（同片段）、**页面零 JavaScript**、**关掉自动刷新**
+   （整页刷新会吞掉未提交的输入）。
+4. **订正一处旧说法**：`docs/research/s7-1500-webapp-v17.md:321` 的
+   "F 块只允许读（手册明示）" **没有找到手册依据**，且实测 F-DB（`S_Cav_A`/`S_Cav_B`/`S_PC`，
+   `ProgrammingLanguage=F_DB`）成员 `ExternalWritable` **全是 true**（21/21、21/21、26/26）。
+   该说法已降级为待验证；**动安全数据前必须单独实验**，不能拿它当既定事实。
+
+**为什么不做 B 方案（握手写）现在**：B 需要改 PLC 程序（命令区 + 校验 + 回执），
+属于用户的变更控制范围，且当前目标是"探索边界"，不是"上生产"。B 仍是能进生产的唯一形态，
+判断标准写在 `AWP-WRITE.md` §5.2。
+
+**后果**：
+- 插件侧的"只读"性质**仍然成立**（生成器不产出写页面），所以 D45 那句"这一层不存在写路径"
+  对**插件生成物**依然正确，不需要改写历史；本条的差异是"能力已验证、但未开放在工具面上"。
+- 覆盖矩阵无变化（未改 `src/web/tools.ts`），不需要 `npm run matrix:build`。
+
+**重审条件**：① 用户要求把写回做进插件时，**先定安全模型**（谁审批、写哪些变量、要不要留痕），
+再谈实现；② 出现真实的生产级写回需求 → 走 B 方案，并先补 F-DB 可写性的实验证据；
+③ 若将来引入 JS 轮询（`fetch /api/jsonrpc`），需重新评估"写回页零脚本"这条规则是否让位于
+"读页面自动刷新"，但两者不应在同一页共存（见 `AWP-WRITE.md` §6）。
+
+---
+
+## D49 · AWP 只读页面：可选内联灯/仪表组件层 ✅
+
+**背景**：D45 的页面生成物原本"无 JavaScript"，Bool 只能显示 `TRUE`/`FALSE`、Real 只能显示数字。
+用户 2026-12-09 要求"解除 JS 限制"，先在 `0.2.5/pilot` 的工程工作区做原型，下载到真实 PLC 验证，
+通过后再移植进插件。原型见 `0.2.5/pilot/web-src/build.mjs`。
+
+**真机结论**（2026-12-09，`pilot_1` / 1515F-2 PN / FW V2.9）：
+
+1. **内联 `<script>` 在 CPU 提供的 AWP 页面里执行**。页面右上角 `JS OK` 徽标只有脚本运行后才会写入。
+2. **单引号属性里的 `:=...:` 被服务端替换**。徽标 `ATTR OK` 要求同页所有 `data-value` 都不再包含读取标记。
+3. **Bool 灯和 °C 仪表正常渲染**，无控制台报错；`999.0` 是 PLC 真实值，按 `>max` 画满红弧，数值保留。
+4. 页面仍自包含：无外部 CSS/JS/图片请求；运行时内联，20.7 KB，远低于 64 KB。
+
+记录与截图：[`docs/acceptance/2026-12-09-awp-js-components.md`](2026-12-09-Awp-Js-Components)。
+
+**决定**：
+
+1. **组件层进 `web_page_generate`，但默认关闭。** `layout.components: true` 或 item 级 `component`
+   才启用；不启用时输出与旧页面逐字节不变（`template.ts` 的 `chromeBytes` 也不含组件字节）。
+2. **只做只读页。** 写回仍按 D48 不开放；写页面必须保持零 JavaScript（`awp-write.mjs` 的
+   `script_on_write_page`），JS 与 `AWP_In_Variable` 不共存。
+3. **双通道**：每个值保留文本读，并额外写单引号 `data-value` 属性读；属性没替换时回退文本。
+   徽标 `JS OK · ATTR OK/MISS` 把结果直接给现场。
+4. **组件集合**：`auto` / `lamp` / `gauge` / `bar` / `metric` / `text`；`polarity` 区分
+   TRUE 为好/坏；°C 默认 0/250/180/200；超量程显示 `OVER`/`UNDER` 标签（插件版已加，原型图只有红弧）。
+5. **不外置资源**：CSS/JS 仍内联。外部 `.css`/`.js` 是否被 CPU 服务仍未验证；将来验证通过再抽公共文件。
+6. **`renderDashboard`（扁平表格）保持零 JS。** 组件只在 `renderSitePage` 的卡片布局里生效；
+   需要组件的页面走 `sections` + `layout.components`。
+
+**后果**：
+
+- 改了 `src/web/template.ts`（组件 CSS/JS、`SiteItem` 字段、`layout.components`）与
+  `src/web/tools.ts`（schema + 映射），测试 `34-web-template.test.mjs` / `28-web-row.test.mjs` 已补；
+  覆盖矩阵需 `npm run matrix:build`。
+- **插件自己生成的页面还没有做这次真机下载**。本次验收证明的是 CPU/浏览器行为与原型页面；
+  插件输出已通过 `validateAwp` 与单测，下一轮建议用同一台 pilot PLC 做一次 smoke test。
+- 趋势/高频刷新仍不做：`meta refresh` 是整页刷新；要平滑实时值需 JS 轮询 `/api/jsonrpc`，
+  涉及登录、会话与 CPU 负载，属二期（调研报告 §5）。
+
+**重审条件**：① 真机确认外部 CSS/JS 可服务 → 把组件运行时抽成共享静态文件，减少每页重复字节；
+② 需要真正的 SPA/热更新/跨 CPU 看板 → 走 WebApp 路线（FW ≥ V2.9），而不是继续加厚 AWP；
+③ 组件需要动态阈值/趋势 → 先评估 JSON-RPC 轮询的负载与凭据模型，单独立项。
 

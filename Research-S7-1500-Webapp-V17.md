@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/research/s7-1500-webapp-v17.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/research/s7-1500-webapp-v17.md) ｜ 同步于 2026-12-07 09:30
+> **只读镜像** ｜ 源文件：[docs/research/s7-1500-webapp-v17.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/research/s7-1500-webapp-v17.md) ｜ 同步于 2026-12-14 13:53
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # S7-1500 的「网页能力」到哪一步 —— 手册调研与可做产品评估
@@ -321,7 +321,12 @@ POST https://[ip]/api/jsonrpc
 
 1. DB 要能被 Web API 访问，得在 TIA 里勾 **"Data block accessible from web server"**；
    变量表里的变量需要 **"Accessible from HMI/OPC UA/Web API"**（只读）与 **"Writable from …"**（可写）。
-2. **F 块只允许读**，"It is not possible to write tags into fail-safe blocks"。
+2. ~~**F 块只允许读**，"It is not possible to write tags into fail-safe blocks"~~ —— **【该书说法已撤回】**
+   2026-12-09 在 AWP 章节逐页搜过 `fail-safe` / `F-block` / `F-CPU` 与 `write` 的组合，**没有找到这句话**；
+   而同一工程的导出物里，F-DB（`S_Cav_A` / `S_Cav_B` / `S_PC`，`ProgrammingLanguage=F_DB`）的成员
+   `ExternalWritable` **全是 true**（21/21、21/21、26/26）【实测】。
+   F 相关限制若存在，是在 F-runtime 那一层，不在 DB 标志上。**动安全数据前必须单独实验**，
+   不能拿这句当依据。详见 [`AWP-WRITE.md`](https://github.com/voltarenyah/dsh-automation-suite/blob/main/packages/dsh-tia-openness-v17-min/docs/AWP-WRITE.md) §3.1。
 
 > 【本机】参考工程里这个勾**绝大多数是开着的**：1154 个导出块 XML 中，
 > `DBAccessibleFromWebserver=true` **670** 个、`false` **5** 个（其余块不是 DB）。
@@ -423,12 +428,21 @@ POST https://[ip]/api/jsonrpc
 
 ### P2 · 受控写入（要动安全边界，单独决策）
 
+> **状态更新（2026-12-09）**：这一级**已在真机上跑通**，并且没有被做进插件——写回能力
+> 目前只以"工程工作区的参考实现 + 规则文档"的形式存在，见
+> [`AWP-WRITE.md`](https://github.com/voltarenyah/dsh-automation-suite/blob/main/packages/dsh-tia-openness-v17-min/docs/AWP-WRITE.md) 与 D48。
+> 下面几条红线的实测订正：第二条的权限勾选项叫
+> `Write tags via automation webpage programming (AWP) command`（与 `Write tags` 是两个独立勾）；
+> 第三条**没有手册依据且被实测反驳**（见 §5 第 2 条）。
+
 表单 `POST` → `AWP_In_Variable` → CPU 写变量。红线：
 
 - 必须用**具体变量**声明（不要用 `AWP_In_Variable Name='"DataBlock"'` 这种"整块可写"）；
 - Web 用户必须配"写变量"权限，且**不能用 Everybody**；
-- **F 块只允许读**（手册明示），所以 F 工程里"安全相关设定"这条路走不通；
+- ~~**F 块只允许读**（手册明示），所以 F 工程里"安全相关设定"这条路走不通；~~
+  **已撤回**：没找到手册依据，且 F-DB 成员 `ExternalWritable` 实测全为 true。**未验证**，不要当红录用；
 - 写入值需要**范围检查**（手册专门警告：Web 用户可把变量改成任意值）。
+  实测确认：`99999` 被直接接受、`abc` 与空值被**静默丢弃**，页面侧 `min`/`max` 用 POST 即可绕过。
 
 **这一级必须先有用户拍板**（写 PLC = 影响工艺），否则不做。
 

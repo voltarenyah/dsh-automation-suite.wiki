@@ -40,7 +40,7 @@
 
 **归档**
 
-<details><summary>发布记录（10）</summary>
+<details><summary>发布记录（11）</summary>
 
 - [[Release-Desktop]]
 - [[Release-v0.1.5]]
@@ -52,6 +52,7 @@
 - [[Release-v0.2.5]]
 - [[Release-v0.2.6]]
 - [[Release-v0.2.7]]
+- [[Release-v0.2.8]]
 
 </details>
 

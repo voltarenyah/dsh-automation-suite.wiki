@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/reviews/2026-11-25-commit-without-tia.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/reviews/2026-11-25-commit-without-tia.md) ｜ 同步于 2026-12-07 09:30
+> **只读镜像** ｜ 源文件：[docs/reviews/2026-11-25-commit-without-tia.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/reviews/2026-11-25-commit-without-tia.md) ｜ 同步于 2026-12-14 13:53
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 真机验收：TIA 关掉之后提交（D41 的"未验"项）

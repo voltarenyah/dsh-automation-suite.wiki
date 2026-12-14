@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/acceptance/2026-12-01-awp-real-machine.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/acceptance/2026-12-01-awp-real-machine.md) ｜ 同步于 2026-12-07 09:30
+> **只读镜像** ｜ 源文件：[docs/acceptance/2026-12-01-awp-real-machine.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/acceptance/2026-12-01-awp-real-machine.md) ｜ 同步于 2026-12-14 13:53
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # 真机验收记录：AWP 生成（2026-12-01）

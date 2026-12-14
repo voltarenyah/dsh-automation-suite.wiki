@@ -1,4 +1,4 @@
-> **只读镜像** ｜ 源文件：[docs/research/openness-hmi-v17.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/research/openness-hmi-v17.md) ｜ 同步于 2026-12-07 09:30
+> **只读镜像** ｜ 源文件：[docs/research/openness-hmi-v17.md](https://github.com/voltarenyah/dsh-automation-suite/blob/main/docs/research/openness-hmi-v17.md) ｜ 同步于 2026-12-14 13:53
 > 要改内容：点上面的源文件链接，在仓库里改完 push；下次同步会自动覆盖本页。
 
 # TIA Portal Openness 对 HMI 的支持到什么程度 —— 能力调研与是否纳入的评估
